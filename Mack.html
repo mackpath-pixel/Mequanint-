@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STEAM Education Monitoring & Support Report - Sidama & Central Ethiopia</title>
+    
+    <!-- Chosen Palette: Warm Neutrals with Educational Blue and Success Green accents -->
+    <!-- Application Structure Plan: A single-page scrolling dashboard divided into 5 thematic sections (Summary, Capacity, Infrastructure, Instruction, Action Plan). This structure was chosen to transform a linear text report into an interactive narrative. Users can digest high-level summaries first, drill down into quantitative training data via charts, interactively explore specific school infrastructure evaluations, compare instructional strengths/gaps side-by-side, and finally review strategic recommendations. This flow mirrors a logical policy review process: Understand -> Analyze Data -> View Ground Reality -> Formulate Action. -->
+    <!-- Visualization & Content Choices: 
+        1. Training Data -> Inform/Compare -> Bar Chart (Chart.js) -> Hover for exact numbers -> Shows scale of capacity building efforts. NO SVG.
+        2. Gender Split in Training -> Inform -> Doughnut Chart (Chart.js) -> Hover -> Highlights female empowerment in STEM. NO SVG.
+        3. School Infrastructure -> Organize/Compare -> Interactive CSS Grid/Cards -> Click school name to view specific lab conditions -> Allows easy comparison without overwhelming text. NO SVG.
+        4. Math Lesson Success -> Inform -> Pie Chart (Chart.js) -> Visualizes the 40/46 competency achievement -> NO SVG.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            700: '#0369a1',
+                            900: '#0c4a6e',
+                        },
+                        accent: {
+                            green: '#16a34a',
+                            red: '#dc2626',
+                            yellow: '#ca8a04'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        /* CRITICAL: Chart Container Styling for responsiveness and bounds */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+        .nav-link:hover {
+            color: #0ea5e9;
+            border-bottom: 2px solid #0ea5e9;
+        }
+    </style>
+</head>
+<body class="antialiased font-sans flex flex-col min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 glass-card px-6 py-4">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center">
+            <div class="text-xl font-bold text-brand-900 mb-4 md:mb-0">
+                &#x1F4D0; STEAM Education Monitor
+            </div>
+            <div class="flex flex-wrap justify-center gap-4 text-sm font-medium text-slate-600">
+                <a href="#summary" class="nav-link pb-1 transition-colors">Executive Summary</a>
+                <a href="#capacity" class="nav-link pb-1 transition-colors">Capacity Building</a>
+                <a href="#infrastructure" class="nav-link pb-1 transition-colors">Lab Infrastructure</a>
+                <a href="#instruction" class="nav-link pb-1 transition-colors">Classroom Practices</a>
+                <a href="#action" class="nav-link pb-1 transition-colors">Action Plan</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header / Hero -->
+    <header class="bg-brand-900 text-white py-16 px-6">
+        <div class="max-w-7xl mx-auto">
+            <p class="text-brand-100 font-semibold tracking-wide uppercase text-sm mb-2">Monitoring & Support Report</p>
+            <h1 class="text-4xl md:text-5xl font-extrabold mb-4 leading-tight">Sidama & Central Ethiopia <br/>STEAM Evaluation</h1>
+            <p class="text-lg text-brand-50 max-w-2xl">
+                An interactive analysis of Regional/Zonal Structures, School Infrastructure, Laboratory Utilization, and Instructional Practices. Prepared by the Ministry of Education, Math, Science, and Arts Enrichment Desk.
+            </p>
+        </div>
+    </header>
+
+    <main class="flex-grow p-6 w-full max-w-7xl mx-auto space-y-24 my-12">
+
+        <!-- Executive Summary Section -->
+        <section id="summary" class="scroll-mt-24">
+            <div class="glass-card rounded-2xl p-8 border-l-8 border-l-brand-500">
+                <h2 class="text-3xl font-bold text-slate-800 mb-4">&#x1F4DD; Executive Summary</h2>
+                <p class="text-slate-600 mb-6 text-lg leading-relaxed">
+                    This section provides a high-level overview of the systemic conditions observed during the monitoring phase. It sets the context for the data that follows, highlighting the transition state of the educational system where administrative ambition meets implementation challenges.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-xl font-semibold text-slate-800 mb-2">The Current State</h3>
+                        <p class="text-slate-600">
+                            The analysis reveals a system in transition. Robust administrative structures and strategic university linkages (such as the Hawassa University STEM Center) are driving positive capacity-building outcomes. However, schools face significant hurdles at the implementation level.
+                        </p>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-slate-800 mb-2">Key Challenges & Bright Spots</h3>
+                        <p class="text-slate-600">
+                            Challenges include inadequate laboratory infrastructure, disorganized material storage, budget constraints for innovation clubs, and inconsistent Competency-Based Learning (CBL) application. Conversely, teacher motivation, active classroom management, and emerging student innovation projects show strong potential.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="mt-8 bg-slate-50 p-6 rounded-xl border border-slate-200">
+                    <h4 class="font-bold text-slate-700 mb-3 uppercase text-sm tracking-wider">Strategic Objectives of Monitoring</h4>
+                    <ul class="list-disc pl-6 space-y-2 text-slate-600">
+                        <li>Evaluate the functionality and safety of school science laboratories.</li>
+                        <li>Observe and assess classroom instructional practices and CBL implementation.</li>
+                        <li>Monitor the progress of Science and Innovation Clubs.</li>
+                        <li>Evaluate administrative support, budget allocation, and capacity-building efforts.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Capacity Building Section -->
+        <section id="capacity" class="scroll-mt-24">
+            <h2 class="text-3xl font-bold text-slate-800 mb-4">&#x1F4CA; Administrative Support & Capacity Building</h2>
+            <p class="text-slate-600 mb-8 max-w-3xl text-lg">
+                This section quantifies the efforts made to train educators and students. Interactive charts below visualize the reach of various training initiatives, emphasizing strategic partnerships like the Hawassa University MoU and JICA. Hover over the chart elements to explore specific participation numbers.
+            </p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Training Bar Chart -->
+                <div class="glass-card rounded-2xl p-6">
+                    <h3 class="text-xl font-semibold text-center mb-2">STEM Training Participants by Initiative</h3>
+                    <p class="text-sm text-center text-slate-500 mb-4">Focusing on capacity building across different years and cohorts.</p>
+                    <div class="chart-container">
+                        <canvas id="trainingChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Gender Donut Chart & Context -->
+                <div class="glass-card rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-xl font-semibold text-center mb-2">2017 E.C. Grade 10 Student Training</h3>
+                        <p class="text-sm text-center text-slate-500 mb-4">Gender distribution demonstrating a strong focus on female empowerment in STEM.</p>
+                        <div class="chart-container" style="max-width: 400px; height: 250px;">
+                            <canvas id="genderChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 bg-blue-50 p-4 rounded-lg border border-blue-100">
+                        <h4 class="font-bold text-brand-900 text-sm uppercase mb-2">Strategic Linkages Noted:</h4>
+                        <ul class="text-sm text-slate-700 space-y-1">
+                            <li>&#x2714; <strong>Hawassa Univ. STEM Center:</strong> Ongoing weekend training in 3D printing, EV3 Robotics, Arduino.</li>
+                            <li>&#x2714; <strong>JICA Partnership:</strong> ADEE approach training for pedagogical delivery.</li>
+                            <li>&#x26A0; <strong>Constraints:</strong> Science Fairs shifted to biennial due to budget; severe procurement guidelines gaps noted.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Infrastructure Section -->
+        <section id="infrastructure" class="scroll-mt-24">
+            <h2 class="text-3xl font-bold text-slate-800 mb-4">&#x1F3EB; School Infrastructure & Laboratory Status</h2>
+            <p class="text-slate-600 mb-8 max-w-3xl text-lg">
+                Explore the ground reality of school laboratories. This interactive directory allows you to select a monitored school to view its specific infrastructural strengths or critical gaps. This interactive approach helps pinpoint exact areas requiring intervention without scrolling through dense text.
+            </p>
+
+            <div class="flex flex-col md:flex-row gap-6">
+                <!-- Interactive Selector -->
+                <div class="w-full md:w-1/3 flex flex-col gap-3">
+                    <button onclick="showSchool('tabor')" class="school-btn text-left px-5 py-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-brand-500 transition-all focus:outline-none focus:ring-2 focus:ring-brand-500 active-school" id="btn-tabor">
+                        <div class="font-bold text-slate-800">Tabor Secondary</div>
+                        <div class="text-sm text-slate-500">Sidama Region</div>
+                    </button>
+                    <button onclick="showSchool('alamura')" class="school-btn text-left px-5 py-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-brand-500 transition-all focus:outline-none focus:ring-2 focus:ring-brand-500" id="btn-alamura">
+                        <div class="font-bold text-slate-800">Alamura Secondary</div>
+                        <div class="text-sm text-slate-500">Sidama Region</div>
+                    </button>
+                    <button onclick="showSchool('buraticho')" class="school-btn text-left px-5 py-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-brand-500 transition-all focus:outline-none focus:ring-2 focus:ring-brand-500" id="btn-buraticho">
+                        <div class="font-bold text-slate-800">Buraticho Secondary</div>
+                        <div class="text-sm text-slate-500">Central Ethiopia (Halaba)</div>
+                    </button>
+                    <button onclick="showSchool('hogoowa')" class="school-btn text-left px-5 py-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-brand-500 transition-all focus:outline-none focus:ring-2 focus:ring-brand-500" id="btn-hogoowa">
+                        <div class="font-bold text-slate-800">Hogoowa Primary & Middle</div>
+                        <div class="text-sm text-slate-500">Monitoring Region</div>
+                    </button>
+                    <button onclick="showSchool('ediget')" class="school-btn text-left px-5 py-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-brand-500 transition-all focus:outline-none focus:ring-2 focus:ring-brand-500" id="btn-ediget">
+                        <div class="font-bold text-slate-800">Ediget Primary</div>
+                        <div class="text-sm text-slate-500">Central Ethiopia (Halaba)</div>
+                    </button>
+                </div>
+
+                <!-- Detail Display Panel -->
+                <div class="w-full md:w-2/3 glass-card rounded-2xl p-8 shadow-sm transition-all duration-300" id="school-detail-panel">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 id="school-name" class="text-2xl font-bold text-slate-800">Tabor Secondary</h3>
+                        <span id="school-status" class="px-3 py-1 rounded-full text-sm font-bold bg-green-100 text-green-800 border border-green-200">Exemplary Practice</span>
+                    </div>
+                    <p id="school-region" class="text-brand-700 font-medium mb-6">Sidama Region</p>
+                    
+                    <div class="bg-slate-50 p-6 rounded-xl border border-slate-200">
+                        <h4 class="font-semibold text-slate-700 mb-2">Observation Details:</h4>
+                        <p id="school-desc" class="text-slate-600 leading-relaxed">
+                            Noted as a benchmark for laboratory safety. The Chemistry laboratory features prominently displayed Safety Data Sheets (SDS), clear safety signs, and accessible fire extinguishers. Chemicals are properly labeled, stored in designated cabinets, and expired chemicals are correctly isolated. The room has good ventilation, lighting, and an emergency exit.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Instructional Practices Section -->
+        <section id="instruction" class="scroll-mt-24">
+            <h2 class="text-3xl font-bold text-slate-800 mb-4">&#x1F468;&#x200D;&#x1F3EB; Instructional Practices & Lesson Observation</h2>
+            <p class="text-slate-600 mb-8 max-w-3xl text-lg">
+                This section dissects the pedagogical delivery observed in classrooms. By placing strengths and gaps side-by-side alongside a key success metric, users can quickly identify where continuous professional development (CPD) needs to be targeted.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Strengths -->
+                <div class="glass-card rounded-2xl p-6 border-t-4 border-t-accent-green">
+                    <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <span class="text-2xl">&#x1F44D;</span> Strengths
+                    </h3>
+                    <ul class="space-y-4">
+                        <li class="flex gap-3">
+                            <div class="w-2 h-2 rounded-full bg-accent-green mt-2 flex-shrink-0"></div>
+                            <p class="text-slate-600 text-sm"><strong class="text-slate-800">Resource Utilization:</strong> Effective use of chalkboards by teachers and students for calculations and graphing.</p>
+                        </li>
+                        <li class="flex gap-3">
+                            <div class="w-2 h-2 rounded-full bg-accent-green mt-2 flex-shrink-0"></div>
+                            <p class="text-slate-600 text-sm"><strong class="text-slate-800">Pacing and Flow:</strong> Smooth progression, linking prerequisite knowledge to new concepts.</p>
+                        </li>
+                        <li class="flex gap-3">
+                            <div class="w-2 h-2 rounded-full bg-accent-green mt-2 flex-shrink-0"></div>
+                            <p class="text-slate-600 text-sm"><strong class="text-slate-800">Active Engagement:</strong> Varied learning activities balancing individual and group work.</p>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Key Metric Chart -->
+                <div class="glass-card rounded-2xl p-6 flex flex-col items-center justify-center">
+                    <h3 class="text-lg font-bold text-slate-800 mb-2 text-center">Observed Math Lesson</h3>
+                    <p class="text-sm text-slate-500 mb-4 text-center">Linear Equations and Slope</p>
+                    <div class="chart-container" style="max-width: 250px; height: 200px;">
+                        <canvas id="competencyChart"></canvas>
+                    </div>
+                    <p class="mt-4 text-center text-sm font-semibold text-brand-900">40 out of 46 students achieved competency.</p>
+                </div>
+
+                <!-- Gaps -->
+                <div class="glass-card rounded-2xl p-6 border-t-4 border-t-accent-red">
+                    <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <span class="text-2xl">&#x26A0;&#xFE0F;</span> Instructional Gaps
+                    </h3>
+                    <ul class="space-y-4">
+                        <li class="flex gap-3">
+                            <div class="w-2 h-2 rounded-full bg-accent-red mt-2 flex-shrink-0"></div>
+                            <p class="text-slate-600 text-sm"><strong class="text-slate-800">Missing Elements:</strong> Lessons frequently failed to begin with a defined "Key Question".</p>
+                        </li>
+                        <li class="flex gap-3">
+                            <div class="w-2 h-2 rounded-full bg-accent-red mt-2 flex-shrink-0"></div>
+                            <p class="text-slate-600 text-sm"><strong class="text-slate-800">Relevance:</strong> Lack of clear connections between theory and students' daily lives/careers.</p>
+                        </li>
+                        <li class="flex gap-3">
+                            <div class="w-2 h-2 rounded-full bg-accent-red mt-2 flex-shrink-0"></div>
+                            <p class="text-slate-600 text-sm"><strong class="text-slate-800">Differentiated Support:</strong> Insufficient support for learners with varying proficiency levels.</p>
+                        </li>
+                        <li class="flex gap-3">
+                            <div class="w-2 h-2 rounded-full bg-accent-red mt-2 flex-shrink-0"></div>
+                            <p class="text-slate-600 text-sm"><strong class="text-slate-800">Lesson Summaries:</strong> Heavily teacher-led instead of student-formulated.</p>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recommendations & Action Plan -->
+        <section id="action" class="scroll-mt-24 mb-24">
+            <h2 class="text-3xl font-bold text-slate-800 mb-4">&#x1F6A7; Recommendations & Action Plan</h2>
+            <p class="text-slate-600 mb-8 max-w-3xl text-lg">
+                To sustain momentum and address critical gaps, the following structured action plan is recommended. The organized timeline layout helps policymakers prioritize immediate fixes versus long-term strategic goals.
+            </p>
+
+            <div class="space-y-6">
+                <!-- Short Term -->
+                <div class="glass-card rounded-2xl p-6 border-l-4 border-l-accent-red hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between cursor-pointer" onclick="toggleAction('action-short')">
+                        <h3 class="text-xl font-bold text-slate-800">1. Immediate Laboratory Overhaul <span class="text-sm font-normal text-slate-500 ml-2">(Short-term)</span></h3>
+                        <span class="text-2xl text-slate-400 select-none">&#x25BC;</span>
+                    </div>
+                    <div id="action-short" class="mt-4 text-slate-600 space-y-2">
+                        <p>&#x2022; Conduct an urgent reorganization of the Alamura Secondary physics and biology laboratories to prevent material damage and ensure student safety.</p>
+                        <p>&#x2022; Mandate the adoption of Tabor Secondary’s safety protocols (SDS posting, chemical isolation, fire safety) across all regional high schools.</p>
+                    </div>
+                </div>
+
+                <!-- Medium Term -->
+                <div class="glass-card rounded-2xl p-6 border-l-4 border-l-accent-yellow hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between cursor-pointer" onclick="toggleAction('action-medium')">
+                        <h3 class="text-xl font-bold text-slate-800">2. Standardized Procurement & Budgeting <span class="text-sm font-normal text-slate-500 ml-2">(Medium-term)</span></h3>
+                        <span class="text-2xl text-slate-400 select-none">&#x25BC;</span>
+                    </div>
+                    <div id="action-medium" class="mt-4 text-slate-600 space-y-2">
+                        <p>&#x2022; Regional Education Bureaus must develop and distribute clear guidelines to school principals regarding the procurement of laboratory chemicals and equipment.</p>
+                        <p>&#x2022; Earmark specific, non-transferable micro-budgets at the Woreda level dedicated exclusively to Science and Innovation Clubs.</p>
+                        <p class="mt-4 p-3 bg-yellow-50 rounded text-sm text-yellow-800 border border-yellow-200">
+                            <strong>Note on Innovation Clubs:</strong> While active and producing high-level tech (robotics, coding via Hawassa Uni), the primary bottleneck is this lack of dedicated financial support to fund prototypes.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Continuous -->
+                <div class="glass-card rounded-2xl p-6 border-l-4 border-l-brand-500 hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between cursor-pointer" onclick="toggleAction('action-cont')">
+                        <h3 class="text-xl font-bold text-slate-800">3. Pedagogical Refinement <span class="text-sm font-normal text-slate-500 ml-2">(Continuous)</span></h3>
+                        <span class="text-2xl text-slate-400 select-none">&#x25BC;</span>
+                    </div>
+                    <div id="action-cont" class="mt-4 text-slate-600 space-y-2">
+                        <p>&#x2022; Transition school-level Continuous Professional Development (CPD) and "Lesson Study" groups to focus heavily on <em>Differentiated Instruction</em> and framing lessons around <em>Key Questions</em>.</p>
+                        <p>&#x2022; Shift laboratory usage in primary/middle schools (like Ediget Primary) from a demonstration-only model to a participatory, hands-on model.</p>
+                    </div>
+                </div>
+
+                <!-- Strategic -->
+                <div class="glass-card rounded-2xl p-6 border-l-4 border-l-purple-500 hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between cursor-pointer" onclick="toggleAction('action-strat')">
+                        <h3 class="text-xl font-bold text-slate-800">4. Scale University Linkages <span class="text-sm font-normal text-slate-500 ml-2">(Strategic)</span></h3>
+                        <span class="text-2xl text-slate-400 select-none">&#x25BC;</span>
+                    </div>
+                    <div id="action-strat" class="mt-4 text-slate-600 space-y-2">
+                        <p>&#x2022; The successful MoU with Hawassa University STEM Center should be documented as a "Best Practice" model.</p>
+                        <p>&#x2022; Replicate this model with other higher education institutions in Central Ethiopia to broaden student access to advanced technologies.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-8 text-center text-sm">
+        <p>Interactive SPA generated based on "STEAM Education Monitoring Report - Sidama and Central Ethiopia"</p>
+        <p class="mt-2">Ministry of Education, Math, Science, and Arts Enrichment Desk</p>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            // --- Chart 1: Training Bar Chart ---
+            const ctxTraining = document.getElementById('trainingChart').getContext('2d');
+            new Chart(ctxTraining, {
+                type: 'bar',
+                data: {
+                    labels: ['16 EC Teachers', '16 EC Students', '17 EC Students', 'JICA Teachers', 'MoE Teachers'],
+                    datasets: [{
+                        label: 'Number of Participants',
+                        data: [122, 158, 200, 101, 40],
+                        backgroundColor: [
+                            'rgba(14, 165, 233, 0.7)', // brand-500
+                            'rgba(14, 165, 233, 0.7)',
+                            'rgba(3, 105, 161, 0.8)', // brand-700
+                            'rgba(22, 163, 74, 0.7)', // green
+                            'rgba(202, 138, 4, 0.7)'  // yellow
+                        ],
+                        borderColor: [
+                            'rgb(14, 165, 233)',
+                            'rgb(14, 165, 233)',
+                            'rgb(3, 105, 161)',
+                            'rgb(22, 163, 74)',
+                            'rgb(202, 138, 4)'
+                        ],
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.parsed.y + ' Trained';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                callback: function(value) {
+                                    // Label wrapping logic (max ~15 chars)
+                                    const label = this.getLabelForValue(value);
+                                    if(label.length > 15) {
+                                        return label.match(/.{1,15}(\s|$)/g);
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // --- Chart 2: Gender Donut Chart ---
+            const ctxGender = document.getElementById('genderChart').getContext('2d');
+            new Chart(ctxGender, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Female (163)', 'Male (33)'],
+                    datasets: [{
+                        data: [163, 33],
+                        backgroundColor: [
+                            'rgba(14, 165, 233, 0.8)', // brand
+                            'rgba(203, 213, 225, 0.8)' // slate-300
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+
+            // --- Chart 3: Competency Pie Chart ---
+            const ctxComp = document.getElementById('competencyChart').getContext('2d');
+            new Chart(ctxComp, {
+                type: 'pie',
+                data: {
+                    labels: ['Achieved (40)', 'Did Not Achieve (6)'],
+                    datasets: [{
+                        data: [40, 6],
+                        backgroundColor: [
+                            'rgba(22, 163, 74, 0.8)', // green
+                            'rgba(220, 38, 38, 0.8)'  // red
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 12 } }
+                    }
+                }
+            });
+        });
+
+        // --- School Infrastructure Data & Logic ---
+        const schoolData = {
+            tabor: {
+                name: "Tabor Secondary",
+                region: "Sidama Region",
+                statusText: "Exemplary Practice",
+                statusClasses: "bg-green-100 text-green-800 border-green-200",
+                desc: "Noted as a benchmark for laboratory safety. The Chemistry laboratory features prominently displayed Safety Data Sheets (SDS), clear safety signs, and accessible fire extinguishers. Chemicals are properly labeled, stored in designated cabinets, and expired chemicals are correctly isolated. The room has good ventilation, lighting, and an emergency exit."
+            },
+            alamura: {
+                name: "Alamura Secondary",
+                region: "Sidama Region",
+                statusText: "Immediate Intervention",
+                statusClasses: "bg-red-100 text-red-800 border-red-200",
+                desc: "<strong>Physics Lab:</strong> The physical storage room is extremely disorganized, with scattered debris and improperly stored materials. The lab lacks safety signs, symbols, and basic safety measures.<br/><br/><strong>Biology Lab:</strong> While anatomical models are relatively well-organized in the display room, glassware is improperly stored, leaving it highly vulnerable to breakage."
+            },
+            buraticho: {
+                name: "Buraticho Secondary",
+                region: "Central Ethiopia (Halaba)",
+                statusText: "Needs Improvement",
+                statusClasses: "bg-yellow-100 text-yellow-800 border-yellow-200",
+                desc: "A single laboratory room is forced to function for multiple science subjects simultaneously. This setup severely limits practical experiments and causes significant scheduling conflicts."
+            },
+            hogoowa: {
+                name: "Hogoowa Primary & Middle",
+                region: "Monitoring Region",
+                statusText: "Needs Repurposing",
+                statusClasses: "bg-yellow-100 text-yellow-800 border-yellow-200",
+                desc: "The designated laboratory space is cluttered with unrelated instructional charts and non-scientific student works, completely undermining its primary purpose as a science facility."
+            },
+            ediget: {
+                name: "Ediget Primary",
+                region: "Central Ethiopia (Halaba)",
+                statusText: "Methodology Gap",
+                statusClasses: "bg-yellow-100 text-yellow-800 border-yellow-200",
+                desc: "The science laboratory is utilized almost exclusively for teacher-led demonstrations. There is a critical lack of hands-on student experimentation taking place."
+            }
+        };
+
+        function showSchool(id) {
+            // Update Active Button Styling
+            document.querySelectorAll('.school-btn').forEach(btn => {
+                btn.classList.remove('ring-2', 'ring-brand-500', 'bg-slate-50', 'border-brand-500');
+                btn.classList.add('bg-white');
+            });
+            const activeBtn = document.getElementById(`btn-${id}`);
+            activeBtn.classList.remove('bg-white');
+            activeBtn.classList.add('ring-2', 'ring-brand-500', 'bg-slate-50', 'border-brand-500');
+
+            // Update Content
+            const data = schoolData[id];
+            const panel = document.getElementById('school-detail-panel');
+            
+            // Fade out
+            panel.style.opacity = '0';
+            
+            setTimeout(() => {
+                document.getElementById('school-name').textContent = data.name;
+                document.getElementById('school-region').textContent = data.region;
+                document.getElementById('school-desc').innerHTML = data.desc;
+                
+                const statusEl = document.getElementById('school-status');
+                statusEl.textContent = data.statusText;
+                // Reset classes and apply new ones
+                statusEl.className = `px-3 py-1 rounded-full text-sm font-bold border ${data.statusClasses}`;
+                
+                // Fade in
+                panel.style.opacity = '1';
+            }, 150);
+        }
+
+        // --- Accordion Logic for Action Plan ---
+        function toggleAction(id) {
+            const el = document.getElementById(id);
+            if(el.style.display === 'none' || el.style.display === '') {
+                el.style.display = 'block';
+            } else {
+                el.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

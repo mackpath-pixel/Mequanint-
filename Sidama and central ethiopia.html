@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STEAM Education Monitoring: Sidama & Central Ethiopia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Chosen Palette: Warm Neutrals with Teal and Rose Accents -->
+    <!-- Application Structure Plan: A dashboard-style layout with a fixed sidebar for navigation and a scrollable main content area. This structure allows users to jump directly to specific thematic areas (Overview, Strategy, Classroom Reality, Innovation, Recommendations) without reading linearly. Interactive tabs and charts are used to compare the stark contrast between strong administrative strategies and resource-deprived classroom realities, making the core message of the report immediately graspable. -->
+    <!-- Visualization & Content Choices: 
+         1. Training Metrics -> Bar Chart (Chart.js) -> Hover for details -> Compares regional training efforts visually without SVG.
+         2. Instructional Quality -> Radar Chart (Chart.js) -> Visualizes strengths (engagement) vs weaknesses (resources) at a glance.
+         3. Strategy vs Reality -> Interactive Tabbed Cards -> Click to switch views -> Highlights the "system in transition" divide physically.
+         4. Innovation Showcase -> Interactive Grid -> Hover effects -> Demonstrates grassroots success despite resource constraints.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            scroll-behavior: smooth;
+        }
+        
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 280px;
+                max-width: 100%;
+            }
+        }
+
+        .nav-item.active {
+            background-color: #e2e8f0;
+            border-right: 4px solid #0f766e;
+            color: #0f766e;
+            font-weight: 600;
+        }
+
+        .tab-btn.active-tab {
+            border-bottom: 2px solid #0f766e;
+            color: #0f766e;
+            font-weight: 600;
+        }
+
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        
+        .card-hover {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body class="h-screen flex overflow-hidden">
+
+    <aside class="w-64 bg-white border-r border-slate-200 flex-shrink-0 flex flex-col hidden md:flex">
+        <div class="p-6 border-b border-slate-200">
+            <h1 class="text-xl font-bold text-slate-800 leading-tight">STEAM Education<br><span class="text-teal-700 text-lg">Monitoring Report</span></h1>
+            <p class="text-xs text-slate-500 mt-2">Sidama & Central Ethiopia</p>
+        </div>
+        <nav class="flex-1 overflow-y-auto py-4">
+            <a href="#summary" class="nav-item block px-6 py-3 text-sm text-slate-600 hover:bg-slate-50 transition-colors active" onclick="navTo('summary')">Executive Summary</a>
+            <a href="#governance" class="nav-item block px-6 py-3 text-sm text-slate-600 hover:bg-slate-50 transition-colors" onclick="navTo('governance')">Governance & Training</a>
+            <a href="#classroom" class="nav-item block px-6 py-3 text-sm text-slate-600 hover:bg-slate-50 transition-colors" onclick="navTo('classroom')">Classroom Realities</a>
+            <a href="#infrastructure" class="nav-item block px-6 py-3 text-sm text-slate-600 hover:bg-slate-50 transition-colors" onclick="navTo('infrastructure')">Infrastructure Crisis</a>
+            <a href="#innovation" class="nav-item block px-6 py-3 text-sm text-slate-600 hover:bg-slate-50 transition-colors" onclick="navTo('innovation')">Grassroots Innovation</a>
+            <a href="#recommendations" class="nav-item block px-6 py-3 text-sm text-slate-600 hover:bg-slate-50 transition-colors" onclick="navTo('recommendations')">Path Forward</a>
+        </nav>
+        <div class="p-4 bg-slate-50 text-xs text-slate-400 border-t border-slate-200">
+            Prepared by Mequanint & Kindnew
+        </div>
+    </aside>
+
+    <main id="main-content" class="flex-1 overflow-y-auto bg-slate-50 scroll-smooth relative">
+        <div class="md:hidden sticky top-0 bg-white border-b border-slate-200 p-4 z-50 flex justify-between items-center">
+            <h1 class="font-bold text-slate-800 text-lg">STEAM Report</h1>
+            <select id="mobile-nav" class="bg-slate-100 border border-slate-200 text-sm rounded-md p-2 outline-none" onchange="navTo(this.value)">
+                <option value="summary">Summary</option>
+                <option value="governance">Governance & Training</option>
+                <option value="classroom">Classroom Realities</option>
+                <option value="infrastructure">Infrastructure</option>
+                <option value="innovation">Innovation</option>
+                <option value="recommendations">Recommendations</option>
+            </select>
+        </div>
+
+        <div class="max-w-6xl mx-auto p-6 md:p-10 space-y-24 pb-32">
+
+            <section id="summary" class="pt-8">
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold text-slate-900 tracking-tight">System in Transition</h2>
+                    <p class="text-slate-600 mt-4 max-w-3xl leading-relaxed text-lg">
+                        This dashboard synthesizes findings from regional, zonal, and school-level monitoring of STEAM education. The interactive cards below highlight the stark contrast defining the current state: established administrative ambition clashing with severe resource shortages at the operational level. Click through the sections to explore the data driving these conclusions.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white p-6 rounded-xl border border-rose-100 shadow-sm card-hover border-t-4 border-t-rose-500">
+                        <div class="text-2xl mb-2">&#9888;&#65039;</div>
+                        <h3 class="font-semibold text-slate-800 mb-1">Infrastructure Deficits</h3>
+                        <p class="text-sm text-slate-500">Most labs lack water, electricity, and safety gear. Many serve merely as storage.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl border border-teal-100 shadow-sm card-hover border-t-4 border-t-teal-500">
+                        <div class="text-2xl mb-2">&#127891;</div>
+                        <h3 class="font-semibold text-slate-800 mb-1">Pedagogical Divide</h3>
+                        <p class="text-sm text-slate-500">Strong teacher motivation and engagement, handicapped by missing textbooks and materials.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl border border-blue-100 shadow-sm card-hover border-t-4 border-t-blue-500">
+                        <div class="text-2xl mb-2">&#128161;</div>
+                        <h3 class="font-semibold text-slate-800 mb-1">Innovation Hubs</h3>
+                        <p class="text-sm text-slate-500">Despite constraints, students produce AI, robotics, and agricultural software.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl border border-indigo-100 shadow-sm card-hover border-t-4 border-t-indigo-500">
+                        <div class="text-2xl mb-2">&#129309;</div>
+                        <h3 class="font-semibold text-slate-800 mb-1">Strategic MoUs</h3>
+                        <p class="text-sm text-slate-500">Strong regional links with universities (Hawassa, Wolkite) for vital capacity building.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="governance" class="scroll-mt-20">
+                <div class="mb-8">
+                    <h2 class="text-2xl font-bold text-slate-900 border-b pb-2">Governance & Capacity Building</h2>
+                    <p class="text-slate-600 mt-4 max-w-3xl leading-relaxed">
+                        This section explores the administrative framework that supports the STEAM initiative. Use the interactive tabs to compare the specific strategic focus areas and university partnerships established by the Central Ethiopia and Sidama regions. The chart visualizes the scale of recent teacher training initiatives, demonstrating the heavy investment in human capital.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                        <div class="flex border-b border-slate-200 bg-slate-50">
+                            <button onclick="switchTab('central')" id="btn-central" class="tab-btn active-tab flex-1 py-3 px-4 text-sm font-medium transition-colors">Central Ethiopia</button>
+                            <button onclick="switchTab('sidama')" id="btn-sidama" class="tab-btn flex-1 py-3 px-4 text-sm font-medium transition-colors text-slate-500">Sidama Region</button>
+                        </div>
+                        <div class="p-6 flex-1">
+                            <div id="content-central" class="block">
+                                <ul class="space-y-4">
+                                    <li class="flex items-start">
+                                        <span class="text-teal-600 mr-3">&#9632;</span>
+                                        <div>
+                                            <strong class="text-slate-800 block">Organization</strong>
+                                            <span class="text-slate-600 text-sm">Math & Science Education Experts</span>
+                                        </div>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-teal-600 mr-3">&#9632;</span>
+                                        <div>
+                                            <strong class="text-slate-800 block">Strategic Framework</strong>
+                                            <span class="text-slate-600 text-sm">Measurable improvement plans with regional checklists.</span>
+                                        </div>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-teal-600 mr-3">&#9632;</span>
+                                        <div>
+                                            <strong class="text-slate-800 block">Key Partnerships</strong>
+                                            <span class="text-slate-600 text-sm">Wolkite, Wachemo, and Worabe Universities; Hossana College of Education.</span>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div id="content-sidama" class="hidden">
+                                <ul class="space-y-4">
+                                    <li class="flex items-start">
+                                        <span class="text-indigo-600 mr-3">&#9632;</span>
+                                        <div>
+                                            <strong class="text-slate-800 block">Organization</strong>
+                                            <span class="text-slate-600 text-sm">Math and Science Training Team</span>
+                                        </div>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-indigo-600 mr-3">&#9632;</span>
+                                        <div>
+                                            <strong class="text-slate-800 block">Strategic Framework</strong>
+                                            <span class="text-slate-600 text-sm">Improvement plans utilizing localized "Sidamu Afoo" checklists. Emphasis on ADEE approach (Activity, Definition, Example, Exercise).</span>
+                                        </div>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-indigo-600 mr-3">&#9632;</span>
+                                        <div>
+                                            <strong class="text-slate-800 block">Key Partnerships</strong>
+                                            <span class="text-slate-600 text-sm">Hawassa University STEM Center; Regional Science and Technology Agency; JICA; ADRA.</span>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                        <h3 class="font-semibold text-slate-800 mb-4 text-center">Teacher Training Reach (2016-2018 E.C.)</h3>
+                        <div class="chart-container">
+                            <canvas id="trainingChart"></canvas>
+                        </div>
+                        <p class="text-xs text-slate-500 text-center mt-4">Data represents reported participants in localized capacity-building programs, including tech transfer and ADEE methodology.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="classroom" class="scroll-mt-20">
+                <div class="mb-8">
+                    <h2 class="text-2xl font-bold text-slate-900 border-b pb-2">Instructional Quality Analysis</h2>
+                    <p class="text-slate-600 mt-4 max-w-3xl leading-relaxed">
+                        This section breaks down the observational data gathered directly from General Science and Mathematics classrooms. The radar chart below maps the striking dichotomy between teacher effort and material reality. While motivation is high, the absolute lack of textbooks forces reliance on rote copying, hindering inquiry-based learning.
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 lg:p-10 flex flex-col lg:flex-row items-center gap-10">
+                    <div class="flex-1 w-full">
+                        <div class="chart-container max-w-md mx-auto">
+                            <canvas id="pedagogyChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="flex-1 space-y-6">
+                        <div class="bg-teal-50 border border-teal-100 rounded-lg p-5">
+                            <h3 class="font-semibold text-teal-800 flex items-center mb-3">
+                                <span class="mr-2">&#10133;</span> Observed Strengths
+                            </h3>
+                            <ul class="space-y-2 text-sm text-teal-900">
+                                <li><strong>Active Engagement:</strong> Teachers effectively motivate and manage crowded environments through interactive lectures.</li>
+                                <li><strong>Prior Knowledge:</strong> Lessons frequently build upon students' existing prerequisite knowledge.</li>
+                                <li><strong>Chalkboard Mastery:</strong> Effective use of boards for deep demonstrations, calculations, and graphing.</li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-rose-50 border border-rose-100 rounded-lg p-5">
+                            <h3 class="font-semibold text-rose-800 flex items-center mb-3">
+                                <span class="mr-2">&#10134;</span> Critical Weaknesses
+                            </h3>
+                            <ul class="space-y-2 text-sm text-rose-900">
+                                <li><strong>Material Absence:</strong> Widespread lack of textbooks. Students often spend classes copying notes directly from the board.</li>
+                                <li><strong>Planning Gaps:</strong> Written plans frequently lack "Key Questions" needed to drive critical thinking.</li>
+                                <li><strong>Assessment Issues:</strong> Prevalent "mass answering" prevents teachers from gauging individual student competency.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="infrastructure" class="scroll-mt-20">
+                <div class="mb-8">
+                    <h2 class="text-2xl font-bold text-slate-900 border-b pb-2">The Infrastructure Crisis</h2>
+                    <p class="text-slate-600 mt-4 max-w-3xl leading-relaxed">
+                        The physical environment is the most significant barrier to STEAM implementation. This section details the condition of science laboratories across the monitored schools. As highlighted in the grid below, spaces intended for scientific inquiry are frequently rendered unusable by a lack of basic utilities or are co-opted for storage.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="bg-white border border-slate-200 rounded-xl p-6 relative overflow-hidden group">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-rose-500"></div>
+                        <h3 class="font-semibold text-slate-800 mb-2">Utility Deprivation</h3>
+                        <p class="text-sm text-slate-600">Most designated laboratory rooms critically lack functioning water sinks, reliable electricity, and working benches needed for practicals.</p>
+                    </div>
+
+                    <div class="bg-white border border-slate-200 rounded-xl p-6 relative overflow-hidden group">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-orange-500"></div>
+                        <h3 class="font-semibold text-slate-800 mb-2">Repurposed as Storage</h3>
+                        <p class="text-sm text-slate-600">Many labs (e.g., Hogoowa Primary) function purely as storage for student projects or unrelated charts, rather than active experimental spaces.</p>
+                    </div>
+
+                    <div class="bg-white border border-slate-200 rounded-xl p-6 relative overflow-hidden group">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-rose-500"></div>
+                        <h3 class="font-semibold text-slate-800 mb-2">Severe Disorganization</h3>
+                        <p class="text-sm text-slate-600">Observations at Alamura Physics lab revealed extreme disorganization, with physical lab materials carelessly scattered as debris.</p>
+                    </div>
+
+                    <div class="bg-white border border-slate-200 rounded-xl p-6 relative overflow-hidden group">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-yellow-500"></div>
+                        <h3 class="font-semibold text-slate-800 mb-2">Safety Hazards</h3>
+                        <p class="text-sm text-slate-600">Safety signs, symbols, and waste segregation protocols are largely absent across most schools, creating hazardous environments.</p>
+                    </div>
+
+                    <div class="bg-white border border-slate-200 rounded-xl p-6 relative overflow-hidden group">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-blue-500"></div>
+                        <h3 class="font-semibold text-slate-800 mb-2">Overcrowding</h3>
+                        <p class="text-sm text-slate-600">Schools like Buraticho Secondary force multiple subjects to share a single laboratory room simultaneously, severely limiting efficiency.</p>
+                    </div>
+
+                    <div class="bg-white border border-slate-200 rounded-xl p-6 relative overflow-hidden group">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-teal-500"></div>
+                        <h3 class="font-semibold text-slate-800 mb-2">The Exception: Tabor</h3>
+                        <p class="text-sm text-slate-600">Tabor Secondary Chemistry lab stands out as an exception, possessing clearly visible safety signs, Safety Data Sheets, and accessible fire extinguishers.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="innovation" class="scroll-mt-20">
+                <div class="mb-8">
+                    <h2 class="text-2xl font-bold text-slate-900 border-b pb-2">Bright Spots: Grassroots Innovation</h2>
+                    <p class="text-slate-600 mt-4 max-w-3xl leading-relaxed">
+                        Despite overwhelming systemic constraints, a vibrant culture of innovation persists, driven by Science and Innovation clubs. Hover over the categories below to explore the types of student-led projects currently being developed, which demonstrate the high potential for technology transfer if adequately supported.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-indigo-900 text-white p-8 rounded-xl relative overflow-hidden group transition-all duration-300 hover:bg-indigo-800">
+                        <div class="text-4xl mb-4 opacity-80">&#129302;</div>
+                        <h3 class="text-xl font-bold mb-2 relative z-10">Robotics & AI</h3>
+                        <div class="h-0 opacity-0 group-hover:h-auto group-hover:opacity-100 transition-all duration-300 overflow-hidden relative z-10">
+                            <ul class="text-indigo-200 text-sm mt-4 space-y-2 list-disc pl-4">
+                                <li>Delivery robots</li>
+                                <li>Missile/rocket models</li>
+                                <li>Agricultural alarm systems</li>
+                                <li>AI-supported self-sensing equipment</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="bg-teal-900 text-white p-8 rounded-xl relative overflow-hidden group transition-all duration-300 hover:bg-teal-800">
+                        <div class="text-4xl mb-4 opacity-80">&#128187;</div>
+                        <h3 class="text-xl font-bold mb-2 relative z-10">Software Apps</h3>
+                        <div class="h-0 opacity-0 group-hover:h-auto group-hover:opacity-100 transition-all duration-300 overflow-hidden relative z-10">
+                            <ul class="text-teal-200 text-sm mt-4 space-y-2 list-disc pl-4">
+                                <li>Education technology platforms</li>
+                                <li>Reading software development</li>
+                                <li>Custom web design</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-900 text-white p-8 rounded-xl relative overflow-hidden group transition-all duration-300 hover:bg-amber-800">
+                        <div class="text-4xl mb-4 opacity-80">&#128296;</div>
+                        <h3 class="text-xl font-bold mb-2 relative z-10">Practical Tools</h3>
+                        <div class="h-0 opacity-0 group-hover:h-auto group-hover:opacity-100 transition-all duration-300 overflow-hidden relative z-10">
+                            <ul class="text-amber-200 text-sm mt-4 space-y-2 list-disc pl-4">
+                                <li>Microscopes from local materials</li>
+                                <li>Stoves and egg incubators</li>
+                                <li>Traditional ornaments</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-6 bg-slate-100 border border-slate-200 rounded-lg p-4 text-sm text-slate-700">
+                    <strong>Current Obstacle:</strong> The primary threats to sustaining these efforts are a lack of standardized competition criteria, insufficient budgets for materials, and the absence of dedicated display spaces, resulting in projects being haphazardly stored on active lab tables.
+                </div>
+            </section>
+
+            <section id="recommendations" class="scroll-mt-20">
+                <div class="mb-8">
+                    <h2 class="text-2xl font-bold text-slate-900 border-b pb-2">Strategic Recommendations</h2>
+                    <p class="text-slate-600 mt-4 max-w-3xl leading-relaxed">
+                        To bridge the gap between regional policy and classroom reality, the monitoring team proposes the following actionable recommendations. These steps focus on resolving physical constraints and bolstering human capacity at the operational level.
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 flex items-start gap-4 hover:bg-slate-50 transition-colors">
+                        <div class="bg-teal-100 text-teal-800 font-bold rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0">1</div>
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-lg">Standardize Facilities</h3>
+                            <p class="text-slate-600 mt-1">Establish separate, well-equipped laboratory rooms with essential utilities (water, electricity, sinks). Create separate display areas for innovative works to avoid cluttering experimental spaces.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="p-6 border-b border-slate-100 flex items-start gap-4 hover:bg-slate-50 transition-colors">
+                        <div class="bg-teal-100 text-teal-800 font-bold rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0">2</div>
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-lg">Enhance Safety Protocols</h3>
+                            <p class="text-slate-600 mt-1">Mandate that all laboratories display clear safety rules, signs, and symbols. Ensure basic safety equipment, such as gloves and goggles, is readily available and properly stored.</p>
+                        </div>
+                    </div>
+
+                    <div class="p-6 border-b border-slate-100 flex items-start gap-4 hover:bg-slate-50 transition-colors">
+                        <div class="bg-teal-100 text-teal-800 font-bold rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0">3</div>
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-lg">Material Provision</h3>
+                            <p class="text-slate-600 mt-1">Address the immediate pedagogical crisis by prioritizing the printing and distribution of textbooks to ensure every student has a personal copy, reducing reliance on board copying.</p>
+                        </div>
+                    </div>
+
+                    <div class="p-6 border-b border-slate-100 flex items-start gap-4 hover:bg-slate-50 transition-colors">
+                        <div class="bg-teal-100 text-teal-800 font-bold rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0">4</div>
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-lg">Professional Development</h3>
+                            <p class="text-slate-600 mt-1">Provide continuous in-service training focusing on the ADEE (Activity, Definition, Example, Exercise) approach, incorporating explicit training on generating "Key Questions" and lab organization.</p>
+                        </div>
+                    </div>
+
+                    <div class="p-6 flex items-start gap-4 hover:bg-slate-50 transition-colors">
+                        <div class="bg-teal-100 text-teal-800 font-bold rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0">5</div>
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-lg">Strengthen Partnerships & Personnel</h3>
+                            <p class="text-slate-600 mt-1">Formalize the hiring of trained laboratory technicians. Deepen existing MoUs with universities (Hawassa, Wachemo, Wolkite) to secure resources, venue support, and technical training.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        function switchTab(region) {
+            document.getElementById('btn-central').classList.remove('active-tab', 'text-slate-800');
+            document.getElementById('btn-central').classList.add('text-slate-500');
+            document.getElementById('btn-sidama').classList.remove('active-tab', 'text-slate-800');
+            document.getElementById('btn-sidama').classList.add('text-slate-500');
+
+            document.getElementById('content-central').classList.add('hidden');
+            document.getElementById('content-central').classList.remove('block');
+            document.getElementById('content-sidama').classList.add('hidden');
+            document.getElementById('content-sidama').classList.remove('block');
+
+            document.getElementById('btn-' + region).classList.add('active-tab');
+            document.getElementById('btn-' + region).classList.remove('text-slate-500');
+            document.getElementById('content-' + region).classList.remove('hidden');
+            document.getElementById('content-' + region).classList.add('block');
+        }
+
+        function navTo(sectionId) {
+            const el = document.getElementById(sectionId);
+            if(el) {
+                document.getElementById('main-content').scrollTo({
+                    top: el.offsetTop - 20,
+                    behavior: 'smooth'
+                });
+            }
+            if(window.innerWidth < 768) {
+                document.getElementById('mobile-nav').value = sectionId;
+            }
+        }
+
+        const mainContent = document.getElementById('main-content');
+        const sections = document.querySelectorAll('section');
+        const navItems = document.querySelectorAll('.nav-item');
+
+        mainContent.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (mainContent.scrollTop >= (sectionTop - 150)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navItems.forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('href').includes(current)) {
+                    item.classList.add('active');
+                }
+            });
+            
+            if(window.innerWidth < 768 && current !== '') {
+                 document.getElementById('mobile-nav').value = current;
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            Chart.defaults.font.family = "'Inter', sans-serif";
+            Chart.defaults.color = '#64748b';
+
+            const ctxTraining = document.getElementById('trainingChart').getContext('2d');
+            new Chart(ctxTraining, {
+                type: 'bar',
+                data: {
+                    labels: ['Central: Tech Transfer', 'Central: TOT/Usage', 'Sidama: Capacity (2016)', 'Sidama: Capacity (2017)', 'Sidama: JICA/ADRA'],
+                    datasets: [{
+                        label: 'Number of Trainees',
+                        data: [2573, 96, 1909, 268, 145],
+                        backgroundColor: [
+                            'rgba(15, 118, 110, 0.8)',
+                            'rgba(15, 118, 110, 0.5)',
+                            'rgba(79, 70, 229, 0.8)',
+                            'rgba(79, 70, 229, 0.6)',
+                            'rgba(79, 70, 229, 0.4)'
+                        ],
+                        borderWidth: 0,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.parsed.y + ' Trainees';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { borderDash: [4, 4], color: '#e2e8f0' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                callback: function(value) {
+                                    let label = this.getLabelForValue(value);
+                                    if (label.length > 15) {
+                                        return label.substr(0, 15) + '...';
+                                    } else {
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const ctxPedagogy = document.getElementById('pedagogyChart').getContext('2d');
+            new Chart(ctxPedagogy, {
+                type: 'radar',
+                data: {
+                    labels: ['Classroom Management', 'Student Engagement', 'Use of Prior Knowledge', 'Differentiated Instruction', 'Material/Textbook Usage', 'Individual Assessment'],
+                    datasets: [{
+                        label: 'Observed Frequency/Quality (Est. %)',
+                        data: [85, 90, 80, 20, 10, 30],
+                        backgroundColor: 'rgba(15, 118, 110, 0.2)',
+                        borderColor: 'rgba(15, 118, 110, 1)',
+                        pointBackgroundColor: 'rgba(15, 118, 110, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(15, 118, 110, 1)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        r: {
+                            angleLines: { color: '#e2e8f0' },
+                            grid: { color: '#e2e8f0' },
+                            pointLabels: {
+                                font: { size: 11 },
+                                color: '#475569'
+                            },
+                            ticks: {
+                                display: false,
+                                min: 0,
+                                max: 100
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
